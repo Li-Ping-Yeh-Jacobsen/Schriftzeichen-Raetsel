@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>看汉字猜字意 · Schriftzeichen-Rätsel</title>
+  <style>
+    /* Strict Font Mandates */
+    .cn-font {
+      font-family: "DFKai-SB", "BiauKai", serif;
+    }
+
+    .py-font {
+      font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    }
+
+    .de-font,
+    body,
+    button {
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --crimson-dark: #5e0b15;
+      --crimson-main: #991b1b;
+      --crimson-bright: #dc2626;
+      --gold-light: #fef3c7;
+      --gold-mid: #fbbf24;
+      --gold-dark: #b45309;
+      --paper-bg: #fffdf8;
+      --paper-warm: #fffbeb;
+      --ink-dark: #1c1917;
+      --ink-muted: #57534e;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --err-bg: #fee2e2;
+      --err-border: #dc2626;
+      --err-text: #7f1d1d;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.22), transparent 34%),
+        radial-gradient(circle at 82% 16%, rgba(245, 158, 11, 0.18), transparent 38%),
+        linear-gradient(165deg, #8f1414 0%, #5e0b15 55%, #3b050b 100%);
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 32px;
+      overflow-x: hidden;
+    }
+
+    /* Top Lantern Banner */
+    .top-banner {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 6px;
+    }
+
+    .banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(127, 29, 29, 0.9);
+      border: 2px solid var(--gold-mid);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Main Card */
+    .game-shell {
+      width: 100%;
+      max-width: 980px;
+      background: var(--paper-bg);
+      border: 5px solid var(--gold-mid);
+      border-radius: 26px;
+      padding: 26px 32px 30px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(180, 83, 9, 0.2);
+      position: relative;
+    }
+
+    /* Header & Status */
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 3px solid #fde68a;
+    }
+
+    .main-title {
+      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      color: var(--crimson-main);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .status-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-badge {
+      background: var(--gold-light);
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* Progress Bar */
+    .progress-rail {
+      width: 100%;
+      height: 14px;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 16.66%;
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Stage & Character Showcase */
+    .character-panel {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef2f2 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 22px;
+      padding: 22px 20px 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .round-tag {
+      display: inline-block;
+      background: var(--crimson-main);
+      color: var(--gold-light);
+      border: 2px solid var(--gold-mid);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .round-tag.bonus {
+      background: var(--gold-dark);
+      color: #fffdf8;
+    }
+
+    .question-prompt {
+      font-size: 1.22rem;
+      color: #78350f;
+      margin-bottom: 6px;
+    }
+
+    .hanzi-display {
+      font-size: clamp(5.5rem, 12vw, 7.6rem);
+      color: var(--crimson-main);
+      line-height: 1.1;
+      text-shadow: 2px 3px 0 rgba(251, 191, 36, 0.5);
+      margin: 2px 0;
+    }
+
+    .pinyin-display {
+      font-size: clamp(1.55rem, 3.3vw, 2.15rem);
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+
+    .hint-btn {
+      background: var(--gold-light);
+      color: #92400e;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .hint-btn:hover {
+      background: #fde68a;
+      transform: translateY(-1px);
+    }
+
+    .hint-drawer {
+      display: none;
+      margin-top: 14px;
+      background: #ffffff;
+      border: 2px dashed #d97706;
+      border-radius: 14px;
+      padding: 12px 18px;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .hint-drawer.open {
+      display: block;
+    }
+
+    .hint-breakdown {
+      font-size: 1.5rem;
+      color: var(--crimson-main);
+      margin-bottom: 4px;
+    }
+
+    .hint-text {
+      font-size: 1.15rem;
+      color: #292524;
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 3px solid #d6d3d1;
+      border-radius: 16px;
+      padding: 14px 14px;
+      min-height: 74px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 4px 0 #d6d3d1;
+      transition: transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #d97706;
+      background: #fffbeb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #d97706;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d97706;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-key {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #f5f5f4;
+      border: 2px solid #a8a29e;
+      color: #44403c;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-label {
+      flex: 1;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.25;
+    }
+
+    .choice-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      box-shadow: 0 4px 0 var(--ok-border);
+    }
+
+    .choice-btn.correct .choice-key {
+      background: var(--ok-border);
+      border-color: var(--ok-border);
+      color: #ffffff;
+    }
+
+    .choice-btn.correct .choice-label {
+      color: var(--ok-text);
+    }
+
+    .choice-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      box-shadow: 0 4px 0 var(--err-border);
+      animation: shakeRow 0.35s ease;
+    }
+
+    .choice-btn.wrong .choice-key {
+      background: var(--err-border);
+      border-color: var(--err-border);
+      color: #ffffff;
+    }
+
+    .choice-btn.wrong .choice-label {
+      color: var(--err-text);
+    }
+
+    .choice-btn.reveal-correct {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 4px 0 #22c55e;
+    }
+
+    /* Feedback Banner */
+    .feedback-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      font-size: 1.18rem;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .feedback-bar.is-correct {
+      display: flex;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-bar.is-wrong {
+      display: flex;
+      background: var(--err-bg);
+      border: 2px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .next-question-btn {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      color: var(--gold-light);
+      border: 2px solid var(--gold-mid);
+      border-radius: 14px;
+      padding: 11px 24px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(153, 27, 27, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .next-question-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .shortcut-note {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+    }
+
+    /* Checkpoint Screen */
+    .checkpoint-view,
+    .summary-view {
+      display: none;
+      text-align: center;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .checkpoint-view.active,
+    .summary-view.active {
+      display: block;
+    }
+
+    .checkpoint-card {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef2f2 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 22px;
+      padding: 32px 24px;
+    }
+
+    .checkpoint-heading {
+      font-size: clamp(1.75rem, 3.6vw, 2.4rem);
+      color: var(--crimson-main);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .checkpoint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .end-btn {
+      background: #ffffff;
+      color: #7f1d1d;
+      border: 3px solid var(--crimson-main);
+      border-radius: 16px;
+      padding: 15px 26px;
+      font-size: 1.22rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--crimson-main);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .end-btn:hover {
+      background: #fef2f2;
+      transform: translateY(-2px);
+    }
+
+    .bonus-btn {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      color: var(--gold-light);
+      border: 3px solid var(--gold-mid);
+      border-radius: 16px;
+      padding: 15px 28px;
+      font-size: 1.22rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #78350f;
+      transition: transform 0.15s ease;
+    }
+
+    .bonus-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Summary View */
+    .summary-banner {
+      background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%);
+      color: var(--gold-light);
+      border: 3px solid var(--gold-mid);
+      border-radius: 22px;
+      padding: 24px 20px;
+      margin-bottom: 22px;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .review-card {
+      background: var(--paper-warm);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .review-char {
+      font-size: 3rem;
+      color: var(--crimson-main);
+      min-width: 54px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .restart-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: var(--ink-dark);
+      border: 3px solid var(--crimson-main);
+      border-radius: 16px;
+      padding: 14px 32px;
+      font-size: 1.28rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--crimson-main);
+      transition: transform 0.15s ease;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes shakeRow {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .game-shell {
+        padding: 18px 16px 24px;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Festive Classroom Banner -->
+  <div class="top-banner">
+    <div class="banner-pill">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <line x1="12" y1="1" x2="12" y2="4" stroke="#fbbf24" stroke-width="2" />
+        <rect x="7" y="4" width="10" height="2" rx="1" fill="#fbbf24" />
+        <ellipse cx="12" cy="12" rx="7" ry="6" fill="#dc2626" stroke="#fbbf24" stroke-width="2" />
+        <rect x="8" y="18" width="8" height="2" rx="1" fill="#fbbf24" />
+        <line x1="12" y1="20" x2="12" y2="23" stroke="#fbbf24" stroke-width="2" />
+      </svg>
+      <span>
+        <span class="cn-font">元宵节 · 猜灯谜</span> · <span class="de-font">Laternenfest · Woche 14 (17.02.2027)</span>
+      </span>
+    </div>
+    <div class="banner-pill">
+      <span class="de-font">Chinesisch Enrichment (Klassen 5–9) · </span><span class="cn-font">看汉字猜字意</span>
+    </div>
+  </div>
+
+  <!-- Main Game Container -->
+  <main class="game-shell">
+    <!-- Quiz Active Screen -->
+    <div id="quizView">
+      <div class="card-header">
+        <h1 class="main-title">
+          <span class="cn-font">看汉字猜字意</span> · <span class="de-font">Schriftzeichen-Rätsel</span>
+        </h1>
+        <div class="status-cluster">
+          <div class="status-badge de-font" id="questionCounter">Frage 1 / 6</div>
+          <div class="status-badge de-font" id="scoreCounter">Punkte: 0 / 6</div>
+        </div>
+      </div>
+
+      <div class="progress-rail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="17">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <section class="character-panel">
+        <div class="round-tag" id="roundTag">
+          <span class="cn-font">主关卡</span> · <span class="de-font">Pflichtrunde (1–6)</span>
+        </div>
+        <p class="question-prompt de-font">
+          Welche deutsche Bedeutung passt zu diesem Schriftzeichen?
+        </p>
+        <div class="hanzi-display cn-font" id="hanziChar">坐</div>
+        <div class="pinyin-display py-font" id="pinyinText">zuò</div>
+
+        <button type="button" class="hint-btn" id="hintToggleBtn">
+          💡 <span class="cn-font">部件提示</span> · <span class="de-font">Bauteil-Hinweis</span>
+        </button>
+
+        <div class="hint-drawer" id="hintDrawer">
+          <div class="hint-breakdown cn-font" id="hintBreakdown"></div>
+          <div class="hint-text de-font" id="hintExplanation"></div>
+        </div>
+      </section>
+
+      <section class="options-grid" id="optionsGrid" aria-label="Antwortoptionen"></section>
+
+      <div class="feedback-bar" id="feedbackBar" role="status">
+        <div class="de-font" id="feedbackMessage"></div>
+        <button type="button" class="next-question-btn" id="nextQuestionBtn">
+          <span class="cn-font">下一题</span> · <span class="de-font">Nächste Frage</span> →
+        </button>
+      </div>
+
+      <p class="shortcut-note de-font">
+        Tastenkürzel: <strong>1–5</strong> oder <strong>A–E</strong> zum Auswählen · <strong>Enter</strong> / <strong>Leertaste</strong> für die nächste Frage · <strong>H</strong> für den Bauteil-Hinweis
+      </p>
+    </div>
+
+    <!-- Checkpoint After Question 6 -->
+    <section class="checkpoint-view" id="checkpointView" aria-live="polite">
+      <div class="checkpoint-card">
+        <p class="py-font" style="font-size: 1.3rem; color: #b45309; margin-bottom: 8px;">
+          Hěn bàng! · Super gemacht!
+        </p>
+        <h2 class="checkpoint-heading">
+          <span class="cn-font">第一关完成！</span> <span class="de-font">Hauptrunde geschafft! (6 / 6)</span>
+        </h2>
+        <p class="de-font" id="checkpointScore" style="font-size: 1.3rem; color: #292524; margin-bottom: 12px;"></p>
+        <p class="de-font" style="font-size: 1.18rem; color: #57534e; max-width: 740px; margin: 0 auto;">
+          Ihr habt die 6 Pflichtzeichen gemeistert! Sollen wir hier aufhören oder noch die 6 Bonus-Zeichen
+          (<span class="cn-font" style="color: #991b1b; font-weight: 700;">尖、卡、尘、炎、休、明</span>) knacken?
+        </p>
+
+        <div class="checkpoint-actions">
+          <button type="button" class="end-btn" id="endGameBtn">
+            <span class="cn-font">结束游戏</span> · <span class="de-font">Spiel beenden</span>
+          </button>
+          <button type="button" class="bonus-btn" id="startBonusBtn">
+            <span class="cn-font">加码挑战 (+6 题)</span> · <span class="de-font">Bonus-Runde starten (尖、卡、尘、炎、休、明)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Summary Screen -->
+    <section class="summary-view" id="summaryView" aria-live="polite">
+      <div class="summary-banner">
+        <p class="py-font" style="font-size: 1.28rem; color: #fde68a; margin-bottom: 6px;">
+          Yuánxiāojié kuàilè! · Frohes Laternenfest!
+        </p>
+        <h2 class="de-font" id="summaryTitle" style="font-size: 2.15rem; margin-bottom: 8px;">
+          Auswertung
+        </h2>
+        <p class="de-font" id="summaryScoreText" style="font-size: 1.38rem; color: #fef3c7;"></p>
+        <p class="de-font" id="summaryEncouragement" style="font-size: 1.15rem; color: #fde68a; margin-top: 6px;"></p>
+      </div>
+
+      <div class="review-grid" id="reviewGrid"></div>
+
+      <button type="button" class="restart-btn" id="restartBtn">
+        <span class="cn-font">重新开始</span> · <span class="de-font">Neu starten</span>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CORE_COUNT = 6;
+      const OPTION_KEYS = ["A", "B", "C", "D", "E"];
+
+      const QUESTIONS = [
+        {
+          id: 1,
+          char: "坐",
+          pinyin: "zuò",
+          correct: "sitzen",
+          distractors: ["stehen / gehen", "schlafen / träumen", "laufen", "springen"],
+          breakdown: "人 + 人 + 土",
+          hint: "人 (Mensch) + 人 (Mensch) + 土 (Erde) -> Zwei Menschen auf der Erde sitzen."
+        },
+        {
+          id: 2,
+          char: "泪",
+          pinyin: "lèi",
+          correct: "Tränen",
+          distractors: ["schwitzen / atmen", "bluten", "lachen / singen", "hören"],
+          breakdown: "氵 + 目",
+          hint: "氵 (Wasser) + 目 (Auge) -> Wasser aus den Augen."
+        },
+        {
+          id: 3,
+          char: "鸣",
+          pinyin: "míng",
+          correct: "zwitschern / rufen",
+          distractors: ["fliegen / landen", "schleichen", "beißen / kratzen", "schwimmen"],
+          breakdown: "口 + 鸟",
+          hint: "口 (Mund) + 鸟 (Vogel) -> Der Vogel gibt mit dem Mund Laute von sich."
+        },
+        {
+          id: 4,
+          char: "渔",
+          pinyin: "yú",
+          correct: "angeln / fischen",
+          distractors: ["kochen / braten", "schwimmen / tauchen", "pflanzen", "jagen"],
+          breakdown: "氵 + 鱼",
+          hint: "氵 (Wasser) + 鱼 (Fisch) -> Im Wasser mit dem Fisch tätig sein."
+        },
+        {
+          id: 5,
+          char: "灭",
+          pinyin: "miè",
+          correct: "löschen",
+          distractors: ["anzünden / brennen", "kochen / dämpfen", "leuchten / strahlen", "schmelzen / tropfen"],
+          breakdown: "一 + 火",
+          hint: "一 (wie ein Deckel) + 火 (Feuer) -> Wie ein Deckel über dem Feuer, der es erstickt und löscht."
+        },
+        {
+          id: 6,
+          char: "囚",
+          pinyin: "qiú",
+          correct: "Gefangener / Gefangene",
+          distractors: ["Wächter / Richter", "Gast / Besucher", "wandern", "fliehen"],
+          breakdown: "囗 + 人",
+          hint: "囗 (geschlossener Raum/Kasten) + 人 (Mensch) -> Ein Mensch, der drinnen eingeschlossen ist."
+        },
+        {
+          id: 7,
+          char: "尖",
+          pinyin: "jiān",
+          correct: "spitz",
+          distractors: ["rund / weich", "stumpf", "breit / flach", "schwer"],
+          breakdown: "小 + 大",
+          hint: "小 (klein) oben + 大 (groß) unten -> Oben schmal/klein, unten breit: spitz zulaufend."
+        },
+        {
+          id: 8,
+          char: "卡",
+          pinyin: "kǎ",
+          correct: "feststecken / stecken bleiben",
+          distractors: ["wegrutschen / fallen", "weitergehen", "springen / hüpfen", "zerbrechen"],
+          breakdown: "上 + 下",
+          hint: "上 (oben) + 下 (unten) -> Oben und unten eingeklemmt, sodass es nicht weitergeht."
+        },
+        {
+          id: 9,
+          char: "尘",
+          pinyin: "chén",
+          correct: "Staub",
+          distractors: ["Rauch / Nebel", "Schnee / Eis", "Sand / Stein", "Regen / Tropfen"],
+          breakdown: "小 + 土",
+          hint: "小 (klein) + 土 (Erde) -> Ganz feine, kleine Erdteilchen."
+        },
+        {
+          id: 10,
+          char: "炎",
+          pinyin: "yán",
+          correct: "heiß / glühend",
+          distractors: ["kalt / eisig", "windig", "dunkel / trüb", "feucht / nass"],
+          breakdown: "火 + 火",
+          hint: "火 (Feuer) + 火 (Feuer) -> Zwei Feuer übereinander: sehr heiß / glühend."
+        },
+        {
+          id: 11,
+          char: "休",
+          pinyin: "xiū",
+          correct: "sich ausruhen / erholen",
+          distractors: ["arbeiten / rennen", "suchen", "kaufen / verkaufen", "tragen / heben"],
+          breakdown: "亻 + 木",
+          hint: "亻 (Mensch) + 木 (Baum) -> Ein Mensch lehnt sich an einen Baum, um sich auszuruhen."
+        },
+        {
+          id: 12,
+          char: "明",
+          pinyin: "míng",
+          correct: "hell",
+          distractors: ["dunkel / schattig", "laut", "leise / still", "sauer / bitter"],
+          breakdown: "日 + 月",
+          hint: "日 (Sonne) + 月 (Mond) -> Sonne und Mond zusammen bringen Licht: hell."
+        }
+      ];
+
+      let currentIndex = 0;
+      let score = 0;
+      let bonusEnabled = false;
+      let questionResolved = false;
+      let firstAttempt = true;
+      let hintOpen = false;
+      let currentShuffledChoices = [];
+
+      const quizView = document.getElementById("quizView");
+      const checkpointView = document.getElementById("checkpointView");
+      const summaryView = document.getElementById("summaryView");
+
+      const questionCounter = document.getElementById("questionCounter");
+      const scoreCounter = document.getElementById("scoreCounter");
+      const progressRail = document.querySelector(".progress-rail");
+      const progressBar = document.getElementById("progressBar");
+
+      const roundTag = document.getElementById("roundTag");
+      const hanziChar = document.getElementById("hanziChar");
+      const pinyinText = document.getElementById("pinyinText");
+      const hintToggleBtn = document.getElementById("hintToggleBtn");
+      const hintDrawer = document.getElementById("hintDrawer");
+      const hintBreakdown = document.getElementById("hintBreakdown");
+      const hintExplanation = document.getElementById("hintExplanation");
+
+      const optionsGrid = document.getElementById("optionsGrid");
+      const feedbackBar = document.getElementById("feedbackBar");
+      const feedbackMessage = document.getElementById("feedbackMessage");
+      const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+
+      const checkpointScore = document.getElementById("checkpointScore");
+      const endGameBtn = document.getElementById("endGameBtn");
+      const startBonusBtn = document.getElementById("startBonusBtn");
+
+      const summaryTitle = document.getElementById("summaryTitle");
+      const summaryScoreText = document.getElementById("summaryScoreText");
+      const summaryEncouragement = document.getElementById("summaryEncouragement");
+      const reviewGrid = document.getElementById("reviewGrid");
+      const restartBtn = document.getElementById("restartBtn");
+
+      function getSessionTotal() {
+        return bonusEnabled ? QUESTIONS.length : CORE_COUNT;
+      }
+
+      function shuffleList(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function setHintVisibility(open) {
+        hintOpen = open;
+        if (hintOpen) {
+          hintDrawer.classList.add("open");
+          hintToggleBtn.innerHTML = '💡 <span class="cn-font">隐藏提示</span> · <span class="de-font">Hinweis ausblenden</span>';
+        } else {
+          hintDrawer.classList.remove("open");
+          hintToggleBtn.innerHTML = '💡 <span class="cn-font">部件提示</span> · <span class="de-font">Bauteil-Hinweis</span>';
+        }
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[currentIndex];
+        const total = getSessionTotal();
+
+        questionResolved = false;
+        firstAttempt = true;
+        setHintVisibility(false);
+
+        if (currentIndex < CORE_COUNT) {
+          roundTag.className = "round-tag";
+          roundTag.innerHTML = '<span class="cn-font">主关卡</span> · <span class="de-font">Pflichtrunde (1–6)</span>';
+          questionCounter.textContent = `Frage ${currentIndex + 1} / ${CORE_COUNT}`;
+        } else {
+          roundTag.className = "round-tag bonus";
+          roundTag.innerHTML = '<span class="cn-font">加码挑战</span> · <span class="de-font">Bonusrunde (7–12)</span>';
+          questionCounter.textContent = `Frage ${currentIndex + 1} / ${QUESTIONS.length}`;
+        }
+
+        scoreCounter.textContent = `Punkte: ${score} / ${total}`;
+        const pct = Math.round(((currentIndex + 1) / total) * 100);
+        progressBar.style.width = `${pct}%`;
+        progressRail.setAttribute("aria-valuenow", String(pct));
+
+        hanziChar.textContent = q.char;
+        pinyinText.textContent = q.pinyin;
+        hintBreakdown.textContent = q.breakdown;
+        hintExplanation.textContent = q.hint;
+
+        feedbackBar.className = "feedback-bar";
+        feedbackBar.style.display = "none";
+
+        currentShuffledChoices = shuffleList([q.correct].concat(q.distractors));
+        optionsGrid.innerHTML = "";
+
+        currentShuffledChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.index = String(idx);
+          btn.dataset.value = choiceText;
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "choice-key de-font";
+          keySpan.textContent = OPTION_KEYS[idx];
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "choice-label de-font";
+          labelSpan.textContent = choiceText;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(labelSpan);
+
+          btn.addEventListener("click", () => handleSelection(btn, choiceText));
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      function revealCorrectOption() {
+        const q = QUESTIONS[currentIndex];
+        const buttons = optionsGrid.querySelectorAll(".choice-btn");
+        buttons.forEach((b) => {
+          if (b.dataset.value === q.correct && !b.classList.contains("correct")) {
+            b.classList.add("reveal-correct");
+          }
+        });
+      }
+
+      function handleSelection(btn, chosenValue) {
+        if (questionResolved || btn.disabled) return;
+
+        const q = QUESTIONS[currentIndex];
+        const total = getSessionTotal();
+
+        if (chosenValue === q.correct) {
+          questionResolved = true;
+          if (firstAttempt) {
+            score += 1;
+            scoreCounter.textContent = `Punkte: ${score} / ${total}`;
+          }
+
+          btn.classList.add("correct");
+          optionsGrid.querySelectorAll(".choice-btn").forEach((b) => {
+            b.disabled = true;
+          });
+
+          setHintVisibility(true);
+
+          feedbackBar.className = "feedback-bar is-correct";
+          feedbackBar.style.display = "flex";
+          feedbackMessage.innerHTML =
+            `<strong>Richtig! <span class="cn-font" style="font-size:1.35rem;">${q.char}</span> (${q.pinyin}) = „${q.correct}“.</strong> ` +
+            `<span>${q.hint}</span>`;
+
+          if (currentIndex === CORE_COUNT - 1 && !bonusEnabled) {
+            nextQuestionBtn.innerHTML = '<span class="cn-font">第一关结算</span> · <span class="de-font">Zur Auswahl</span> →';
+          } else if (currentIndex === QUESTIONS.length - 1) {
+            nextQuestionBtn.innerHTML = '<span class="cn-font">查看总结</span> · <span class="de-font">Zur Auswertung</span> →';
+          } else {
+            nextQuestionBtn.innerHTML = '<span class="cn-font">下一题</span> · <span class="de-font">Nächste Frage</span> →';
+          }
+        } else {
+          firstAttempt = false;
+          btn.classList.remove("wrong");
+          void btn.offsetWidth;
+          btn.classList.add("wrong");
+          btn.disabled = true;
+
+          revealCorrectOption();
+
+          feedbackBar.className = "feedback-bar is-wrong";
+          feedbackBar.style.display = "flex";
+          feedbackMessage.innerHTML =
+            `<strong>„${chosenValue}“ passt hier nicht.</strong> Die richtige Bedeutung ist <strong>„${q.correct}“</strong> (${q.hint}). ` +
+            `Klicke auf <em>Nächste Frage</em>, um fortzufahren.`;
+
+          nextQuestionBtn.style.display = "inline-block";
+          nextQuestionBtn.innerHTML =
+            (currentIndex === CORE_COUNT - 1 && !bonusEnabled)
+              ? '<span class="cn-font">第一关结算</span> · <span class="de-font">Zur Auswahl</span> →'
+              : (currentIndex === QUESTIONS.length - 1)
+                ? '<span class="cn-font">查看总结</span> · <span class="de-font">Zur Auswertung</span> →'
+                : '<span class="cn-font">下一题</span> · <span class="de-font">Nächste Frage</span> →';
+        }
+      }
+
+      function advanceQuestion() {
+        if (currentIndex === CORE_COUNT - 1 && !bonusEnabled) {
+          showCheckpoint();
+        } else if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      }
+
+      function showCheckpoint() {
+        quizView.style.display = "none";
+        summaryView.classList.remove("active");
+        checkpointView.classList.add("active");
+        checkpointScore.textContent = `Punkte beim ersten Versuch: ${score} von ${CORE_COUNT} Punkten.`;
+      }
+
+      function showSummary() {
+        quizView.style.display = "none";
+        checkpointView.classList.remove("active");
+        summaryView.classList.add("active");
+
+        const totalPlayed = getSessionTotal();
+        const playedQuestions = QUESTIONS.slice(0, totalPlayed);
+        const ratio = score / totalPlayed;
+
+        summaryTitle.innerHTML =
+          `<span class="cn-font">恭喜完成！</span> <span class="de-font">Auswertung (${totalPlayed} Zeichen)</span>`;
+        summaryScoreText.textContent = `Ergebnis beim ersten Versuch: ${score} von ${totalPlayed} Punkten!`;
+
+        if (ratio >= 0.85) {
+          summaryEncouragement.textContent = "Fantastisch! Ihr habt die Bausteine und Bedeutungen wie echte Zeichen-Detektive entschlüsselt!";
+        } else if (ratio >= 0.5) {
+          summaryEncouragement.textContent = "Sehr gut gemacht! Mit den Bausteinen als Eselsbrücke merkt ihr euch die Bedeutungen noch leichter.";
+        } else {
+          summaryEncouragement.textContent = "Guter Start! Schaut euch die Bausteine unten noch einmal an und versucht es gerne noch einmal.";
+        }
+
+        reviewGrid.innerHTML = "";
+        playedQuestions.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "review-card";
+          card.innerHTML = `
+            <div class="review-char cn-font">${item.char}</div>
+            <div>
+              <div class="py-font" style="font-size: 1.12rem; color: #1e3a8a;">${item.pinyin}</div>
+              <div class="de-font" style="font-size: 1.26rem; font-weight: 700; color: #14532d;">= ${item.correct}</div>
+              <div style="font-size: 0.98rem; color: #57534e; margin-top: 3px;">
+                <span class="cn-font" style="color: #991b1b; font-weight: 700;">${item.breakdown}</span>
+                <span class="de-font"> · ${item.hint}</span>
+              </div>
+            </div>
+          `;
+          reviewGrid.appendChild(card);
+        });
+      }
+
+      function resetGame() {
+        currentIndex = 0;
+        score = 0;
+        bonusEnabled = false;
+        questionResolved = false;
+        firstAttempt = true;
+        checkpointView.classList.remove("active");
+        summaryView.classList.remove("active");
+        quizView.style.display = "block";
+        renderQuestion();
+      }
+
+      hintToggleBtn.addEventListener("click", () => {
+        setHintVisibility(!hintOpen);
+      });
+
+      nextQuestionBtn.addEventListener("click", advanceQuestion);
+
+      endGameBtn.addEventListener("click", showSummary);
+
+      startBonusBtn.addEventListener("click", () => {
+        bonusEnabled = true;
+        currentIndex = CORE_COUNT;
+        checkpointView.classList.remove("active");
+        summaryView.classList.remove("active");
+        quizView.style.display = "block";
+        renderQuestion();
+      });
+
+      restartBtn.addEventListener("click", resetGame);
+
+      document.addEventListener("keydown", (event) => {
+        if (quizView.style.display === "none") return;
+
+        const key = event.key.toLowerCase();
+        if (key === "h") {
+          setHintVisibility(!hintOpen);
+          return;
+        }
+
+        if ((event.key === "Enter" || event.key === " ") && feedbackBar.style.display === "flex") {
+          event.preventDefault();
+          advanceQuestion();
+          return;
+        }
+
+        const digitIndex = ["1", "2", "3", "4", "5"].indexOf(event.key);
+        const letterIndex = ["a", "b", "c", "d", "e"].indexOf(key);
+        const chosenIdx = digitIndex !== -1 ? digitIndex : letterIndex;
+
+        if (chosenIdx !== -1) {
+          const buttons = optionsGrid.querySelectorAll(".choice-btn");
+          if (buttons[chosenIdx] && !buttons[chosenIdx].disabled) {
+            buttons[chosenIdx].click();
+          }
+        }
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
