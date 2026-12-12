@@ -11,7 +11,9 @@
     }
 
     .py-font {
-      font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
     }
 
     .de-font,
@@ -194,7 +196,7 @@
     }
 
     .pinyin-display {
-      font-size: clamp(1.55rem, 3.3vw, 2.15rem);
+      font-size: clamp(1.6rem, 3.4vw, 2.2rem);
       color: #1e3a8a;
       margin-bottom: 14px;
     }
@@ -536,6 +538,9 @@
       .options-grid {
         grid-template-columns: 1fr;
       }
+      .pinyin-display {
+        font-size: 1.75rem;
+      }
     }
   </style>
 </head>
@@ -551,11 +556,11 @@
         <line x1="12" y1="20" x2="12" y2="23" stroke="#fbbf24" stroke-width="2" />
       </svg>
       <span>
-        <span class="cn-font">元宵节 · 猜灯谜</span> · <span class="de-font">Laternenfest </span>
+        <span class="cn-font">元宵节 · 猜灯谜</span> · <span class="de-font">Laternenfest · Woche 14 (17.02.2027)</span>
       </span>
     </div>
     <div class="banner-pill">
-      <span class="de-font">Chinesisch Enrichment · </span><span class="cn-font">看汉字猜字意</span>
+      <span class="de-font">Chinesisch Enrichment (Klassen 5–9) · </span><span class="cn-font">看汉字猜字意</span>
     </div>
   </div>
 
@@ -1009,7 +1014,7 @@
           card.innerHTML = `
             <div class="review-char cn-font">${item.char}</div>
             <div>
-              <div class="py-font" style="font-size: 1.12rem; color: #1e3a8a;">${item.pinyin}</div>
+              <div class="py-font" style="font-size: 1.15rem; color: #1e3a8a;">${item.pinyin}</div>
               <div class="de-font" style="font-size: 1.26rem; font-weight: 700; color: #14532d;">= ${item.correct}</div>
               <div style="font-size: 0.98rem; color: #57534e; margin-top: 3px;">
                 <span class="cn-font" style="color: #991b1b; font-weight: 700;">${item.breakdown}</span>
